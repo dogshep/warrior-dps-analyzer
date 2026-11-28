@@ -23,6 +23,7 @@
 
   "itemsNotInForever": {
     "_why": "Item ids never to suggest as gear upgrades, whatever wowsims says. Every phase 1 upgrade candidate exists on Wowhead Forever and none is PTR only, apart from the crafted items below whose recipe waits for a raid that is not open.",
+    "18509": "Chromatic Cloak: needs 12 Brilliant Chromatic Scale, a Blackwing Lair drop (Classic knowledge, not re-checked on Wowhead). BWL is not among the raids opening 2026-12-09.",
     "22385": "Titanic Leggings: Plans: Titanic Leggings (22388) drops from Nefarian in Blackwing Lair (Wowhead Forever, 2026-11-28), which is not among the raids opening 2026-12-09."
   },
 
@@ -63,7 +64,18 @@
         "273916": "Justice Legguards: same.",
         "273917": "Justice Handguards: same.",
         "273918": "Justice Pauldrons: same.",
-        "273919": "Justice Sabatons: same."
+        "273919": "Justice Sabatons: same.",
+        "279253": "Outlaw's Collar: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279255": "Eternity Pauldrons: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279256": "Tranquil Wristguards: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279259": "Ironwood Blade: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279260": "Forest Defender's Axe: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279261": "Greenhammer: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279263": "Depleted Thorium Sabatons: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279264": "Heavy Thorium Gauntlets: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279265": "Azerothium Legplates: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279269": "Fel Cape: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279273": "Hyper Deluxe Sniper Rifle Mk XVII: same Malleable Essence of Nature (Blizzard recipe data)."
       }
     }
   ]

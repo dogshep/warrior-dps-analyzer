@@ -6,8 +6,8 @@ import { AVAIL, HELD_ITEMS, opensOn } from '../scripts/availability.mjs';
 // Every entry says why; dates are real days.
 for (const [k, v] of Object.entries(AVAIL)) if (!k.startsWith('_') && typeof v === 'object' && !Array.isArray(v)) assert.ok(v._why, `${k} needs a _why`);
 for (const e of AVAIL.opensLater) { assert.match(e.date, /^\d{4}-\d{2}-\d{2}$/); assert.ok(e._why); }
-// Titanic Leggings: its plan drops from Nefarian, so it is never suggested.
-assert.deepEqual([...HELD_ITEMS], [22385]);
+// Titanic Leggings (plan from Nefarian) and Chromatic Cloak (BWL scales) wait for Blackwing Lair.
+assert.deepEqual([...HELD_ITEMS], [18509, 22385]);
 
 const raid = AVAIL.opensLater[0].date;
 // The Watchers' signets (Barrow Deeps reputation) wait for the raids.
