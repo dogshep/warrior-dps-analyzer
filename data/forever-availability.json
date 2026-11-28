@@ -22,7 +22,9 @@
   },
 
   "itemsNotInForever": {
-    "_why": "Item ids never to suggest as gear upgrades, whatever wowsims says. Empty: every phase 1 upgrade candidate exists on Wowhead Forever and none is PTR only."
+    "_why": "Item ids never to suggest as gear upgrades, whatever wowsims says. Every phase 1 upgrade candidate exists on Wowhead Forever and none is PTR only, apart from the crafted items below whose recipe waits for a raid that is not open.",
+    "18509": "Chromatic Cloak: needs 12 Brilliant Chromatic Scale, a Blackwing Lair drop (Classic knowledge, not re-checked on Wowhead). BWL is not among the raids opening 2026-12-09.",
+    "22385": "Titanic Leggings: Plans: Titanic Leggings (22388) drops from Nefarian in Blackwing Lair (Wowhead Forever, 2026-11-28), which is not among the raids opening 2026-12-09."
   },
 
   "opensLater": [
@@ -42,7 +44,38 @@
       },
       "items": {
         "15138": "Onyxia Scale Cloak: crafted from a Scale of Onyxia (Wowhead Forever, spell 19093).",
-        "15141": "Onyxia Scale Breastplate: crafted from 12 Scale of Onyxia (Wowhead Forever, spell 19106)."
+        "15141": "Onyxia Scale Breastplate: crafted from 12 Scale of Onyxia (Wowhead Forever, spell 19106).",
+        "273947": "Greaves of Glory: needs 3 Malleable Essence of Nature, gained by disenchanting Hyjal Summit or Barrow Deeps items (Wowhead Forever, item 274030, spell 1292984). The rest of the Glory set (273944-273951) and the Justice set (273908-273919, plans bought with that essence) wait the same way.",
+        "273944": "Legplates of Glory: same Malleable Essence of Nature as Greaves of Glory.",
+        "273945": "Gauntlets of Glory: same.",
+        "273946": "Shoulders of Glory: same.",
+        "273948": "Legguards of Glory: same.",
+        "273949": "Handguards of Glory: same.",
+        "273950": "Pauldrons of Glory: same.",
+        "273951": "Sabatons of Glory: same.",
+        "273908": "Justice Leggings: plans bought with Malleable Essence of Nature.",
+        "273909": "Justice Gauntlets: same.",
+        "273910": "Justice Spaulders: same.",
+        "273911": "Justice Greaves: same.",
+        "273912": "Justice Legplates: same.",
+        "273913": "Justice Gloves: same.",
+        "273914": "Justice Epaulets: same.",
+        "273915": "Justice Treads: same.",
+        "273916": "Justice Legguards: same.",
+        "273917": "Justice Handguards: same.",
+        "273918": "Justice Pauldrons: same.",
+        "273919": "Justice Sabatons: same.",
+        "279253": "Outlaw's Collar: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279255": "Eternity Pauldrons: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279256": "Tranquil Wristguards: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279259": "Ironwood Blade: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279260": "Forest Defender's Axe: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279261": "Greenhammer: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279263": "Depleted Thorium Sabatons: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279264": "Heavy Thorium Gauntlets: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279265": "Azerothium Legplates: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279269": "Fel Cape: same Malleable Essence of Nature (Blizzard recipe data).",
+        "279273": "Hyper Deluxe Sniper Rifle Mk XVII: same Malleable Essence of Nature (Blizzard recipe data)."
       }
     }
   ]
