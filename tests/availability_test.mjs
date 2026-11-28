@@ -6,7 +6,8 @@ import { AVAIL, HELD_ITEMS, opensOn } from '../scripts/availability.mjs';
 // Every entry says why; dates are real days.
 for (const [k, v] of Object.entries(AVAIL)) if (!k.startsWith('_') && typeof v === 'object' && !Array.isArray(v)) assert.ok(v._why, `${k} needs a _why`);
 for (const e of AVAIL.opensLater) { assert.match(e.date, /^\d{4}-\d{2}-\d{2}$/); assert.ok(e._why); }
-assert.equal(HELD_ITEMS.size, 0);
+// Titanic Leggings: its plan drops from Nefarian, so it is never suggested.
+assert.deepEqual([...HELD_ITEMS], [22385]);
 
 const raid = AVAIL.opensLater[0].date;
 // The Watchers' signets (Barrow Deeps reputation) wait for the raids.
@@ -16,6 +17,9 @@ assert.equal(opensOn({ id: 18406, sources: [{ quest: { id: 7491, zoneId: 1637 } 
 assert.equal(opensOn({ id: 18348, sources: [{ quest: { id: 7509, zoneId: 2159 } }] }), raid);
 // Crafted from a Scale of Onyxia.
 assert.equal(opensOn({ id: 15138, sources: [{ crafted: { profession: 8, spellId: 19093 } }] }), raid);
+// Greaves of Glory: needs Malleable Essence of Nature from the new raids. Persuader, crafted from dungeon drops, is open.
+assert.equal(opensOn({ id: 273947, sources: [{ crafted: { profession: 2, spellId: 1292984 } }] }), raid);
+assert.equal(opensOn({ id: 22384, sources: [{ crafted: { profession: 2, spellId: 27830 } }] }), '');
 // A dungeon drop, and an item with one open source among held ones, can be had now.
 assert.equal(opensOn({ id: 13965, sources: [{ drop: { zoneId: 1583, npcId: 1 } }] }), '');
 assert.equal(opensOn({ id: 1, sources: [{ quest: { id: 7491 } }, { drop: { zoneId: 1583 } }] }), '');
