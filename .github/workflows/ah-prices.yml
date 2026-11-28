@@ -4,7 +4,7 @@ name: Auction house prices
 # suggest, and what their materials cost (scripts/ah-prices.mjs), and publish them as prices.json on the
 # `ah-prices` branch, which the page reads from raw.githubusercontent.com. The branch holds one commit, replaced each run.
 #
-# Needs the repo secrets BNET_CLIENT_ID and BNET_CLIENT_SECRET (a free client from develop.battle.net). This job
+# Needs the `production` environment secrets BNET_CLIENT_ID and BNET_CLIENT_SECRET (a free client from develop.battle.net). This job
 # runs only this repo's code; it never checks out wowsims.
 on:
   schedule:
@@ -22,6 +22,7 @@ jobs:
   prices:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    environment: production # holds the Battle.net secrets; main branch only
     permissions:
       contents: write # pushes the ah-prices branch
     steps:
@@ -43,7 +44,7 @@ jobs:
           BNET_CLIENT_SECRET: ${{ secrets.BNET_CLIENT_SECRET }}
         run: |
           if [ -z "$BNET_CLIENT_ID" ] || [ -z "$BNET_CLIENT_SECRET" ]; then
-            echo "::error::Set the BNET_CLIENT_ID and BNET_CLIENT_SECRET repo secrets."; exit 1
+            echo "::error::Set the BNET_CLIENT_ID and BNET_CLIENT_SECRET secrets in the production environment."; exit 1
           fi
           node scripts/ah-prices.mjs "$RUNNER_TEMP/upgrades.json" "$RUNNER_TEMP/names.json" "$RUNNER_TEMP/prices.json"
       - name: Publish to the ah-prices branch

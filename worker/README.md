@@ -19,8 +19,8 @@ A response header `X-Cache: hit` shows an answer came from the cache.
 2. **Cloudflare.** Make a free account at https://dash.cloudflare.com/sign-up. Open
    **Workers & Pages** once so Cloudflare sets up your `workers.dev` subdomain. Then go to
    **My Profile → API Tokens → Create Token**, use the **Edit Cloudflare Workers** template, and copy the token.
-3. **GitHub secrets.** In the repo, go to **Settings → Secrets and variables → Actions** and add
-   `WCL_SERVER_CLIENT_ID`, `WCL_SERVER_CLIENT_SECRET` and `CLOUDFLARE_API_TOKEN`.
+3. **GitHub secrets.** In the repo, go to **Settings → Environments → production** (create it, limited to the `main` branch) and add these as
+   environment secrets: `WCL_SERVER_CLIENT_ID`, `WCL_SERVER_CLIENT_SECRET` and `CLOUDFLARE_API_TOKEN`.
    If your Cloudflare token can see more than one account, also add `CLOUDFLARE_ACCOUNT_ID`.
 4. Run the **Build sim and deploy** workflow (Actions → Build sim and deploy → Run workflow). It deploys the Worker, stores the two
    Warcraft Logs values as Worker secrets, and writes the Worker's address into the page.

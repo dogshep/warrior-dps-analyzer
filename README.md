@@ -65,7 +65,7 @@ yet), keeps only the crafted items in the live `upgrades.json`, and force-pushes
 last updated beside the price choices. Each crafted upgrade also shows what its materials cost: the recipe
 comes from Blizzard's profession and recipe data (`static-forever` namespace), and each reagent is priced by
 buying the amount one craft needs from the cheapest listings on that house's commodities list. Hovering the
-materials line lists the reagents. Reagents with too few listed are counted separately, not guessed. Needs the repo secrets `BNET_CLIENT_ID` and `BNET_CLIENT_SECRET` (a free
+materials line lists the reagents. Reagents with too few listed are counted separately, not guessed. Needs the `production` environment secrets `BNET_CLIENT_ID` and `BNET_CLIENT_SECRET` (a free
 client from develop.battle.net). Prices are Blizzard's data, credited on the page.
 
 ## Recording a good log
