@@ -10,7 +10,7 @@ Copy the `WarriorTips` folder into the `Interface\AddOns` folder of your WoW For
 
 WoW Forever uses retail Midnight's addon restrictions. Addons cannot read the combat log at all, and in combat many values (rage, buffs, cooldowns, health) can be "secret": an addon can show them but its code cannot compare them. Which ones are secret is decided by the game per spell and per power type.
 
-Type `/wtips probe`, then hit a target dummy or a mob for 5+ seconds. When combat ends it prints what was readable in combat and saves it to `WTF\Account\<account>\<realm>\<character>\SavedVariables\WarriorTips.lua`. Send that (or a screenshot) back so the tips can be tuned to what Forever actually allows.
+Type `/wtips probe`, then hit a target dummy or a mob for 5+ seconds. When combat ends a window opens with what was readable in combat, already selected so Ctrl+C copies it (debug lines from that fight are added to it). It is also saved to `WTF\Account\<account>\<realm>\<character>\SavedVariables\WarriorTips.lua`. Paste that back so the tips can be tuned to what Forever actually allows.
 
 ## Tips
 
