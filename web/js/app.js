@@ -130,12 +130,19 @@ async function runBothSims(a, names, apls, opts) {
   return { mine, best, msPerIter: (performance.now() - t1) / perWorker };
 }
 
+// The talents box falls back to what the log recorded, then to the rotation's default.
+function showLogTalents(a) {
+  const t = a.combatant?.talents;
+  $('talents').placeholder = t ? `From the log (${t.points.join('/')})` : 'default for the rotation';
+}
+
 async function analyze() {
   const { names, apls } = await data;
   const guid = $('who').value;
   const fight = fights[Number($('fight').value)];
   if (report && !(await loadWclFight(guid, fight))) return;
   const a = analyzeFight(parser, guid, fight, names);
+  showLogTalents(a);
   if ($('preset').value) a.preset = $('preset').value;
   const iterations = clampIterations($('iters').value, MIN_ITERATIONS);
   $('iters').value = String(iterations);

@@ -8,6 +8,7 @@
 
 import { makePlayer } from './logparser.js';
 import { AuthRequiredError } from './errors.js';
+import { talentsFromWcl } from './talents.js';
 import { QUERIES, QUERY_VARS, WCL_SITE as SITE, wclApis } from './wcl-queries.js';
 
 const WCL_CLIENT_ID = '01a218c3-d235-70ca-8ae9-f6b8e8d40650'; // Public PKCE client, redirect https://dogshep.github.io/warrior-dps-analyzer/
@@ -251,6 +252,7 @@ async function fetchFight(report, warrior, fight, fetchImpl) {
       time: first.timestamp, guid, faction: first.faction,
       items: (first.gear || []).map(g => ({ id: Number(g.id) || 0, ilvl: Number(g.itemLevel) || 0, enchant: Number(g.permanentEnchant) || 0, tempEnchant: Number(g.temporaryEnchant) || 0 })),
       auras: (first.auras || []).map(a => a.ability),
+      talents: talentsFromWcl(first.talentTree),
     });
   }
   return { players: new Map([[guid, p]]), names, combatants, targetHp, debuffs };

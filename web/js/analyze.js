@@ -279,7 +279,7 @@ export function buildRequest(a, parser, names, apls, opts = {}) {
   const player = {
     name: a.name || 'Warrior', race: opts.race || (a.combatant?.faction === 1 ? 'RaceHuman' : 'RaceOrc'), class: 'ClassWarrior',
     equipment: { items }, consumables: useConsumes, buffs: b.individual,
-    talentsString: opts.talents || DEFAULT_TALENTS[a.preset],
+    talentsString: opts.talents || a.combatant?.talents?.string || DEFAULT_TALENTS[a.preset],
     rotation: apls[a.preset],
     dpsWarrior: { options: { classOptions: { useBattleShout: true, defaultStance: 'WarriorStanceBerserker' } } },
   };
