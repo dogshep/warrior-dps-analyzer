@@ -77,7 +77,7 @@ local function buildCopyWindow()
   copyWin.title:SetTextColor(0.78, 0.61, 0.43)
   local hint = copyWin:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   hint:SetPoint("TOPLEFT", 16, -40)
-  hint:SetText("The text is selected: press Ctrl+C, then paste it into the chat with Claude. Esc closes.")
+  hint:SetText("The text is selected: press Ctrl+C, then paste it into the chat with Claude. Esc closes. Typing does nothing here.")
   local close = CreateFrame("Button", nil, copyWin, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -4, -4)
   close:SetScript("OnClick", function() copyWin:Hide() end)
@@ -90,6 +90,11 @@ local function buildCopyWindow()
   copyBox:SetWidth(500)
   copyBox:SetAutoFocus(false)
   copyBox:SetScript("OnEscapePressed", function() copyWin:Hide() end)
+  -- Read-only: any typing is undone, so the text can only be selected and copied.
+  copyBox:SetScript("OnTextChanged", function(self, byUser)
+    if byUser then self:SetText(WT.copyText); self:HighlightText() end
+  end)
+  copyBox:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
   scroll:SetScrollChild(copyBox)
   copyWin:Hide()
 end
@@ -127,6 +132,15 @@ local function sampleText(title, s)
   table.sort(keys)
   for _, k in ipairs(keys) do out[#out + 1] = ("  %s: %s"):format(k, s[k]) end
   return out
+end
+
+-- /wtips probe show: reopen the last results.
+function WT.ShowLastProbe()
+  if WT.db and WT.db.lastProbeText then
+    WT.ShowCopyWindow("Warrior Tips: last probe results", WT.db.lastProbeText)
+  else
+    WT.Print("no probe results saved yet: run /wtips probe first")
+  end
 end
 
 function WT.ArmProbe()
@@ -168,6 +182,7 @@ function WT.OnProbeFightEnd()
     out[#out + 1] = "  Own cast events (spell id): " .. (results.castEventSpellId or "no casts seen")
     out[#out + 1] = "  Damage meter after combat: " .. results.afterCombatMeter
     WT.db.lastProbe = results
+    WT.db.lastProbeText = table.concat(out, "\n")
     WT.ShowCopyWindow("Warrior Tips: probe results", table.concat(out, "\n"))
     WT.Print("probe results are in the copy window (also saved in your SavedVariables).")
   end)
