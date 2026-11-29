@@ -115,6 +115,7 @@ local TIPS = {
   { "rage", "Rage capped line", "A line under the tips that lights up while rage is at the cap." },
   { "shout", "Battle Shout", "About to drop, or down." },
   { "reactive", "Overpower / Revenge", "When they light up." },
+  { "melee", "Get in melee", "A red line above the tips while you are in combat and out of melee range of your target." },
 }
 
 local function build()

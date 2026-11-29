@@ -30,6 +30,8 @@ local function sample()
   s["Target health (UnitHealth)"] = UnitExists("target") and check(UnitHealth, "target") or "no target"
   s["Target classification"] = UnitExists("target") and check(UnitClassification, "target") or "no target"
   s["Execute usable (IsSpellUsable)"] = id["Execute"] and check(C_Spell.IsSpellUsable, id["Execute"]) or "spell not known"
+  s["Melee range (IsSpellInRange)"] = UnitExists("target") and WT.MeleeSpell and WT.MeleeSpell()
+    and check(C_Spell.IsSpellInRange, WT.MeleeSpell(), "target") or "no target or melee spell"
   s["Death Wish cooldown"] = id["Death Wish"] and check(C_Spell.GetSpellCooldown, id["Death Wish"]) or "spell not known"
   s["Bloodthirst cooldown"] = id["Bloodthirst"] and check(C_Spell.GetSpellCooldown, id["Bloodthirst"]) or "spell not known"
   s["Battle Shout aura"] = id["Battle Shout"] and check(C_UnitAuras.GetPlayerAuraBySpellID, id["Battle Shout"]) or "spell not known"

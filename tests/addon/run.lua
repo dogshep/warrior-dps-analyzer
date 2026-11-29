@@ -64,6 +64,7 @@ C_Timer = {
   After = function(d, fn) timers[#timers + 1] = { at = now + d, fn = fn } end,
   NewTicker = function(d, fn) local t = { at = now + d, fn = fn, every = d }; timers[#timers + 1] = t; t.Cancel = function() t.dead = true end; return t end,
 }
+C_Spell.IsSpellInRange = function() return state.inRange end
 UnitPower = function() return hide(state.rage) end
 UnitHealth = function(u) return SECRET end
 UnitExists = function() return true end
@@ -241,3 +242,22 @@ SlashCmdList.WARRIORTIPS("")
 
 -- The card: summary first, at most 3 numbered things to fix.
 assert(#ns.lastReport.advice <= 3, "card advice capped at 3")
+
+-- Get in melee: opt in, red line only after a second out of range in combat.
+local function meleeShown() local n = 0; for _, s in ipairs(shown) do if s.text == "Get in melee" then n = n + 1 end end; return n end
+state.inRange = false
+SlashCmdList.WARRIORTIPS("debug off")
+inCombat = true
+fire("PLAYER_REGEN_DISABLED")
+advance(3)
+assert(meleeShown() == 0, "melee line is off by default")
+SlashCmdList.WARRIORTIPS("tip melee on")
+advance(0.5)
+assert(meleeShown() == 0, "melee line waits a second")
+advance(3)
+assert(meleeShown() > 0, "melee line shows out of range")
+inCombat = false
+fire("PLAYER_REGEN_ENABLED")
+advance(3)
+state.inRange = nil
+print("== melee range line ok")

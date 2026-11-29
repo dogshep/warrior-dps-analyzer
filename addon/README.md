@@ -23,6 +23,7 @@ What Forever lets addons read in combat (probe run on 2026-11-27): spell usabili
 | "Rage capped: Heroic Strike" line under the tips while rage is at the cap | `rage` (on) | Rage is secret, so the game colors this line from your rage through a color curve: it is invisible below the cap and gold at or above it. Display only, so it is not counted in the report |
 | "Battle Shout drops in 5s" / "Battle Shout is down" | `shout` (on) | The buff's time left before the pull, plus your own Battle Shout casts |
 | "Overpower!" / "Revenge!" when they light up | `reactive` (off) | Spell usability |
+| Red "Get in melee" above the tips while in combat out of melee range | `melee` (off) | Melee ability range check |
 
 A tip whose data is hidden stays quiet; nothing errors. There are at least 4 seconds between any two tips and each tip has its own repeat cooldown.
 
@@ -38,7 +39,7 @@ Type `/wtips` (or open Esc > Options > AddOns > Warrior Tips) for the options wi
 /wtips                     open the options window
 /wtips help                list the commands
 /wtips on | off            all live tips on or off
-/wtips tip <name> on|off   execute, cooldowns, rage, shout, reactive
+/wtips tip <name> on|off   execute, cooldowns, rage, shout, reactive, melee
 /wtips report boss|all|off when to print the report card (all = every fight over 15 s)
 /wtips ragecap <n>         rage that counts as capping (default 80)
 /wtips size <10-40>        tip text size (default 18; the rage line is 80% of it)
