@@ -23,6 +23,7 @@ local DEFAULTS = {
     rage = true,         -- rage capping (a display-only indicator when rage is secret)
     shout = true,        -- Battle Shout missing or about to drop
     reactive = false,    -- Overpower / Revenge usable
+    melee = false,       -- red "Get in melee" line while in combat out of melee range (opt in)
   },
   point = nil,           -- saved position of the tip text
   fontSize = 18,         -- tip text size; the rage line is a bit smaller
@@ -224,6 +225,7 @@ function WT.ApplyStyle()
   text:SetTextColor(db.color[1], db.color[2], db.color[3])
   frame:SetSize(math.max(420, size * 30), size * 2 + 4)
   if WT.StyleRage then WT.StyleRage(FONT, math.floor(size * 0.8 + 0.5), db.rageColor) end
+  if WT.StyleMelee then WT.StyleMelee(FONT, size) end
 end
 
 -- Named colors for /wtips color, or a hex code like ff8800.
@@ -368,7 +370,7 @@ WT.On("SPELLS_CHANGED", function() WT.RefreshSpells() end)
 ---------------------------------------------------------------------------
 -- Slash commands
 ---------------------------------------------------------------------------
-local TIP_NAMES = { "execute", "cooldowns", "rage", "shout", "reactive" }
+local TIP_NAMES = { "execute", "cooldowns", "rage", "shout", "reactive", "melee" }
 
 local function status()
   local db = WT.db

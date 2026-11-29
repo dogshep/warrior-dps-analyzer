@@ -155,6 +155,55 @@ local function updateRageIndicator()
 end
 
 ---------------------------------------------------------------------------
+-- Melee range: a red line above the tips while we are in combat, have an
+-- attackable target and a melee ability says the target is out of range.
+-- IsSpellInRange is not secret-flagged for these; if it ever is, nothing shows.
+---------------------------------------------------------------------------
+local MELEE_SPELLS = { "Heroic Strike", "Bloodthirst", "Mortal Strike", "Overpower" }
+local meleeLabel, outSince
+
+function WT.MeleeSpell()
+  for _, n in ipairs(MELEE_SPELLS) do
+    if WT.spells[n] then return WT.spells[n] end
+  end
+end
+
+local function meleeIndicator()
+  if meleeLabel then return meleeLabel end
+  meleeLabel = UIParent:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  meleeLabel:SetPoint("BOTTOM", _G.WarriorTipsFrame, "TOP", 0, 4)
+  meleeLabel:SetTextColor(1, 0.15, 0.15)
+  meleeLabel:SetText("Get in melee")
+  meleeLabel:Hide()
+  return meleeLabel
+end
+
+function WT.StyleMelee(font, size)
+  pcall(meleeIndicator().SetFont, meleeLabel, font, size, "OUTLINE")
+end
+
+local function hideMelee()
+  outSince = nil
+  if meleeLabel then meleeLabel:Hide() end
+end
+
+local function updateMelee()
+  local db = WT.db
+  local id = WT.MeleeSpell()
+  if not db.enabled or not db.tips.melee or not id or not UnitExists("target")
+    or not WT.Read(UnitCanAttack, "player", "target") then
+    hideMelee(); return false
+  end
+  local inRange = WT.Read(C_Spell.IsSpellInRange, id, "target")
+  if inRange == false then
+    outSince = outSince or GetTime()
+    -- A second out of range, so a step back or a hop does not flash the line.
+    if GetTime() - outSince >= 1 then meleeIndicator():Show(); return true end
+  else
+    hideMelee()
+  end
+  return false
+end
 
 local function tick()
   local f = WT.fight
@@ -209,6 +258,8 @@ local function tick()
     if updateRageIndicator() then f.rageIndicator = true end
   end
 
+  if updateMelee() then f.meleeOut = (f.meleeOut or 0) + TICK end
+
   -- Battle Shout missing or about to drop.
   local left = WT.Knows("Battle Shout") and shoutLeft(f) or nil
   if left ~= nil then
@@ -252,6 +303,7 @@ end
 local function endFight()
   if ticker then ticker:Cancel(); ticker = nil end
   hideRage()
+  hideMelee()
   local f = WT.fight
   WT.fight = nil
   if f then
