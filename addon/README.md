@@ -1,6 +1,6 @@
 # Warrior Tips (in-game addon)
 
-A small WoW Forever addon that gives quiet, opt-in tips while you play a warrior, and a short report card window after boss fights. It is a companion to the web analyzer: the analyzer does the deep review from a combat log, the addon nudges you live.
+A small WoW Forever addon that gives quiet, opt-in tips while you play a warrior, and a short report card window after boss fights that says what to do better next time. It is a companion to the web analyzer: the analyzer does the deep review from a combat log, the addon nudges you live.
 
 ## Install
 

@@ -26,10 +26,14 @@ local function meterBreakdown()
   if type(src) ~= "table" or type(src.combatSpells) ~= "table" then return nil, "no meter data for this fight" end
   local total = src.totalAmount
   if WT.IsSecret(total) or not total or total <= 0 then return nil, "meter data still hidden" end
-  local spells = {}
+  -- The meter can list one spell under several ids (Windfury Totem): merge by name.
+  local spells, byName = {}, {}
   for _, s in ipairs(src.combatSpells) do
     if not WT.IsSecret(s.totalAmount) and not WT.IsSecret(s.spellID) and s.totalAmount > 0 then
-      table.insert(spells, { id = s.spellID, name = spellName(s.spellID), amount = s.totalAmount })
+      local name = spellName(s.spellID)
+      local e = byName[name]
+      if e then e.amount = e.amount + s.totalAmount
+      else e = { id = s.spellID, name = name, amount = s.totalAmount }; byName[name] = e; table.insert(spells, e) end
     end
   end
   table.sort(spells, function(a, b) return a.amount > b.amount end)
@@ -98,13 +102,13 @@ local function drawCard(card)
   end
   if not win then
     for _, l in ipairs(card.lines) do WT.Print(l) end
-    for _, a in ipairs(card.advice) do WT.Print("Tip: " .. a) end
+    for i, a in ipairs(card.advice) do WT.Print(("Next time %d: %s"):format(i, a)) end
     return
   end
   local text = {}
   for _, l in ipairs(card.lines) do text[#text + 1] = l end
-  if #card.advice > 0 then text[#text + 1] = "" end
-  for _, a in ipairs(card.advice) do text[#text + 1] = "|cffffd100Tip:|r " .. a end
+  if #card.advice > 0 then text[#text + 1] = ""; text[#text + 1] = "|cffffd100Next time:|r" end
+  for i, a in ipairs(card.advice) do text[#text + 1] = ("|cffffd100%d.|r %s"):format(i, a) end
   win.title:SetText("Warrior Tips: " .. card.title)
   body:SetText(table.concat(text, "\n"))
   win:SetHeight(44 + (body:GetStringHeight() or 60) + 20)
@@ -130,7 +134,7 @@ local function report(f)
   local meter, why = meterBreakdown()
   if meter then
     local parts = {}
-    for i = 1, math.min(4, #meter.spells) do
+    for i = 1, math.min(2, #meter.spells) do
       local s = meter.spells[i]
       table.insert(parts, ("%s %d%%"):format(s.name, math.floor(s.amount / meter.total * 100 + 0.5)))
     end
@@ -190,6 +194,24 @@ local function report(f)
   if f.shoutMissing > 0 and dur > 20 and f.shoutMissing / dur > 0.1 then
     table.insert(advice, ("Battle Shout was down for about %ds. Refresh it before it drops."):format(math.floor(f.shoutMissing)))
   end
+
+  -- Gaps with no cast at all. Moving explains some, so only long ones count.
+  if dur > 20 and #f.castTimes > 1 then
+    local gaps, longest, longestAt = 0, 0, 0
+    for i = 2, #f.castTimes do
+      local g = f.castTimes[i] - f.castTimes[i - 1]
+      if g >= 4 then gaps = gaps + g end
+      if g > longest then longest, longestAt = g, f.castTimes[i - 1] - f.start end
+    end
+    if gaps > 0 and gaps / dur > 0.1 then
+      table.insert(advice, ("You went about %ds without casting anything (longest %ds, at %s). If you were not moving, keep a button pressed."):format(
+        math.floor(gaps + 0.5), math.floor(longest + 0.5), fmtTime(longestAt)))
+    end
+  end
+
+  -- Most important first; a card with six things to fix helps nobody.
+  while #advice > 3 do table.remove(advice) end
+  if #advice == 0 and meter then lines[#lines + 1] = "Nothing big to fix this fight." end
 
   WT.ShowReport(f.boss and "Boss fight report" or "Fight report", lines, advice)
   if WT.debug then debugReport(f, meter) end
