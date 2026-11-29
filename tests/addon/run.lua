@@ -297,3 +297,20 @@ advance(3)
 assert(ns.lastReport ~= lastCard, "debug mode still shows the card in a battleground")
 state.instanceType = nil
 print("== pvp card skip ok")
+
+-- Hidden spell ids (PvP): casts still count as activity, but no cast-count advice.
+SlashCmdList.WARRIORTIPS("debug off")
+SlashCmdList.WARRIORTIPS("report all")
+inCombat = true
+fire("PLAYER_REGEN_DISABLED")
+for _ = 1, 20 do fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", SECRET); advance(2) end
+inCombat = false
+fire("PLAYER_REGEN_ENABLED")
+advance(3)
+for _, a in ipairs(ns.lastReport.advice) do
+  assert(not a:find("not casting", 1, true) and not a:find("possible", 1, true), "hidden casts judged: " .. a)
+end
+local noted = false
+for _, l in ipairs(ns.lastReport.lines) do if l:find("No readable casts", 1, true) then noted = true end end
+assert(noted, "hidden-cast note missing")
+print("== hidden casts card ok")

@@ -334,7 +334,17 @@ end)
 -- Our own casts: readable on Forever even in combat.
 local nameById = {}
 WT.On("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, _, spellID)
-  if unit ~= "player" or WT.IsSecret(spellID) then return end
+  if unit ~= "player" then return end
+  if WT.IsSecret(spellID) then
+    -- The game hides the spell id in some places (PvP). The cast still happened:
+    -- keep its time so the report can tell "busy" from "idle".
+    local f = WT.fight
+    if f then
+      f.hiddenCasts = (f.hiddenCasts or 0) + 1
+      f.castTimes[#f.castTimes + 1] = GetTime()
+    end
+    return
+  end
   if nameById.stale ~= false then
     wipe(nameById)
     for n, id in pairs(WT.spells) do nameById[id] = n end
