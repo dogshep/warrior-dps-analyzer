@@ -283,6 +283,11 @@ function debugReport(f, meter)
   else
     P("rage secret all fight; indicator " .. (f.rageIndicator and "drawn" or "not drawn"))
   end
+  local m = f.meleeStats
+  if m then
+    P(("melee range checks (%.2fs each): in range %d, out of range %d, unreadable %d, no attackable target %d, no melee spell %d; line shown for %.1fs, option %s")
+      :format(0.25, m.inRange, m.out, m.unreadable, m.noTarget, m.noSpell, f.meleeOut or 0, WT.db.tips.melee and "on" or "off"))
+  end
   P(("Battle Shout: %s, down about %ds"):format(f.shoutSource or "not tracked", math.floor(f.shoutMissing)))
 end
 

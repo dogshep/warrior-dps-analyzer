@@ -258,6 +258,20 @@ local function tick()
     if updateRageIndicator() then f.rageIndicator = true end
   end
 
+  -- Debug: what the range check says each tick, whether or not the line is on.
+  if WT.debug or WT.db.tips.melee then
+    local st = f.meleeStats or { inRange = 0, out = 0, unreadable = 0, noTarget = 0, noSpell = 0 }
+    f.meleeStats = st
+    local id = WT.MeleeSpell()
+    if not id then st.noSpell = st.noSpell + 1
+    elseif not UnitExists("target") or not WT.Read(UnitCanAttack, "player", "target") then st.noTarget = st.noTarget + 1
+    else
+      local r = WT.Read(C_Spell.IsSpellInRange, id, "target")
+      if r == true then st.inRange = st.inRange + 1
+      elseif r == false then st.out = st.out + 1
+      else st.unreadable = st.unreadable + 1 end
+    end
+  end
   if updateMelee() then f.meleeOut = (f.meleeOut or 0) + TICK end
 
   -- Battle Shout missing or about to drop.
