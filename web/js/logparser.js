@@ -1,6 +1,8 @@
 // Parses a WoW combat log (WoWCombatLog-*.txt) into per-player, per-fight data for warriors.
 // Works in the browser (streaming a File) and in Node (from a string), and keeps only what the analyzer needs.
 
+import { talentsFromWcl } from './talents.js';
+
 const SPELL_PREFIX = ['SPELL_', 'RANGE_'];
 const AURA_PREFIX = 'SPELL_AURA_';
 // No damage from the warrior for this long ends a pull (dungeon runs are one long fight in the log).
@@ -151,8 +153,8 @@ export class LogParser {
     for (const g of groups) {
       const v = parseGroup(g);
       if (!Array.isArray(v)) continue;
-      // The equipment list: an array of tuples whose first entry is an item id and second its item level.
-      if (!items && v.length >= 15 && v.every(e => Array.isArray(e) && typeof e[0] === 'number')) { items = v; continue; }
+      // The equipment list: tuples of item id, item level and an enchant group. (v22 talents are number triples too.)
+      if (!items && v.length >= 15 && v.every(e => Array.isArray(e) && typeof e[0] === 'number' && Array.isArray(e[2]))) { items = v; continue; }
       // Auras: alternating caster guid and spell id (optionally a stack count).
       if (items && v.some(e => typeof e === 'string' && /^(Player|Creature|Pet|0000)/.test(e))) {
         for (let i = 0; i < v.length; i++) if (typeof v[i] === 'string' && typeof v[i + 1] === 'number') auras.push(v[i + 1]);
@@ -167,6 +169,8 @@ export class LogParser {
       // Ids are forced to numbers: a crafted log can put any text in these fields.
       items: (items || []).map(e => ({ id: num(e[0]), ilvl: num(e[1]), enchant: Array.isArray(e[2]) ? num(e[2][0]) : 0, tempEnchant: Array.isArray(e[2]) ? num(e[2][1]) : 0 })),
       auras: auras.map(num), talentsRaw: talents,
+      // v22 lists talents as (node id, talent id, rank); the talent id is the one Warcraft Logs uses too.
+      talents: Array.isArray(talents) && talents.every(e => Array.isArray(e) && e.length >= 3) ? talentsFromWcl(talents.map(e => ({ id: e[1], rank: e[2] }))) : null,
     });
     this.player(guid);
   }

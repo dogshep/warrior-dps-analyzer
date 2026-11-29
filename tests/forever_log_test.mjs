@@ -12,4 +12,12 @@ assert.equal(pl.damage[0].amount, 81);
 assert.equal(pl.damage[1].amount, 196);
 assert.ok(pl.damage.every(d => Number.isInteger(d.amount)));
 assert.ok(pl.rage.length > 0 && pl.rage.every(([, r]) => r >= 0 && r <= 100), 'rage read from the right column');
+
+// COMBATANT_INFO in v22 lists talents as (node, talent, rank) triples before the gear; gear used to be read from them.
+const c = p.combatants.get('Player-0000-0000AAAA');
+assert.equal(c.items.length, 19);
+assert.deepEqual([c.items[0].id, c.items[0].ilvl], [20521, 52]);
+assert.deepEqual([c.items[1].enchant, c.items[15].enchant, c.items[15].tempEnchant], [843, 851, 2624]);
+assert.deepEqual(c.auras, [2457, 16609]);
+assert.deepEqual(c.talents, { string: '30303213002-050530045122100231', points: [17, 34, 0] });
 console.log('forever_log_test ok');
