@@ -395,7 +395,7 @@ local function help()
   WT.Print("  /wtips ragecolor [name or hex]  - rage capped line color")
   WT.Print("    colors: gold, white, red, orange, yellow, green, cyan, blue, purple, pink, or e.g. ff8800")
   WT.Print("  /wtips sound on|off, /wtips unlock | lock, /wtips test")
-  WT.Print("  /wtips probe  - check what Forever lets addons read in your next fight")
+  WT.Print("  /wtips probe  - check what Forever lets addons read in your next fight; /wtips probe show reopens the last results")
   WT.Print("  /wtips debug on|off  - full report card after every fight, for testing")
   WT.Print("  /wtips status, /wtips help")
 end
@@ -433,6 +433,7 @@ SlashCmdList.WARRIORTIPS = function(input)
   elseif cmd == "lock" then setUnlocked(false)
   elseif cmd == "test" then
     WT.ShowSample()
+  elseif cmd == "probe" and a == "show" then WT.ShowLastProbe()
   elseif cmd == "probe" then WT.ArmProbe()
   elseif cmd == "debug" then
     if a == "on" or a == "off" then WT.debug = a == "on" else WT.debug = not WT.debug end

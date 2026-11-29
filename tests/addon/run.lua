@@ -199,6 +199,9 @@ if errors > 0 then print("FAILED: " .. errors .. " errors"); os.exit(1) end
 SlashCmdList.WARRIORTIPS("report show")
 assert(ns.lastReport and #ns.lastReport.lines > 0, "report card not kept")
 assert(ns.copyText:find("Melee range", 1, true) and ns.copyText:find("probe results", 1, true), "probe copy text: " .. tostring(ns.copyText))
+SlashCmdList.WARRIORTIPS("probe show")
+assert(ns.db.lastProbeText and ns.db.lastProbeText:find("Melee range", 1, true), "last probe text saved")
+assert(ns.copyText == ns.db.lastProbeText, "probe show reopens the saved text")
 print("== probe copy window ok")
 print("== report card window ok")
 for _, l in ipairs(ns.lastReport.lines) do print("  card: " .. l) end for i, a in ipairs(ns.lastReport.advice) do print("  card " .. i .. ". " .. a) end
