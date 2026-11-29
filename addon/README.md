@@ -1,6 +1,6 @@
 # Warrior Tips (in-game addon)
 
-A small WoW Forever addon that gives quiet, opt-in tips while you play a warrior, and a short report card in chat after boss fights. It is a companion to the web analyzer: the analyzer does the deep review from a combat log, the addon nudges you live.
+A small WoW Forever addon that gives quiet, opt-in tips while you play a warrior, and a short report card window after boss fights. It is a companion to the web analyzer: the analyzer does the deep review from a combat log, the addon nudges you live.
 
 ## Install
 
@@ -26,7 +26,7 @@ What Forever lets addons read in combat (probe run on 2026-11-27): spell usabili
 
 A tip whose data is hidden stays quiet; nothing errors. There are at least 4 seconds between any two tips and each tip has its own repeat cooldown.
 
-After a boss fight (or every fight over 15 s with `/wtips report all`) the chat report card shows fight length, DPS and your top damage sources from Blizzard's damage meter, how many Executes you cast in the Execute phase, Bloodthirst / Mortal Strike / Whirlwind casts against how many were possible, whether Death Wish / Recklessness were ready and unused, and Battle Shout downtime. Cooldown use is only judged on bosses, because on dungeon trash the group's pace decides whether cooldowns are back.
+After a boss fight (or every fight over 15 s with `/wtips report all`) the report card window shows fight length, DPS and your top damage sources from Blizzard's damage meter, how many Executes you cast in the Execute phase, Bloodthirst / Mortal Strike / Whirlwind casts against how many were possible, whether Death Wish / Recklessness were ready and unused, and Battle Shout downtime. Cooldown use is only judged on bosses, because on dungeon trash the group's pace decides whether cooldowns are back.
 
 ## Options window
 

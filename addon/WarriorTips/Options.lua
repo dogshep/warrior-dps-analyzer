@@ -180,6 +180,8 @@ local function build()
   table.insert(controls, function() move:SetText(WT.IsUnlocked() and "Lock position" or "Move tips") end)
   button(win, "Test tip", PAD + 130, y, 120, function() WT.ShowSample() end)
   button(win, "Run probe", PAD + 260, y, 120, function() WT.ArmProbe() end)
+  y = y - 30
+  button(win, "Last report card", PAD, y, 120, function() WT.ReopenReport() end)
   y = y - 34
 
   label(win, "Probe: checks what the game lets addons read in your next fight.", "GameFontDisableSmall", PAD, y)

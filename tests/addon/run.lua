@@ -83,7 +83,7 @@ local function newObj()
     if k == "CreateFontString" or k == "CreateTexture" then local c = newObj(); self._child = c; return c end
   end end })
 end
-CreateFrame = function()
+CreateFrame = function(_, name)
   local f = newObj()
   f.RegisterEvent = function(self, e) local ev = rawget(self, "events") or {}; rawset(self, "events", ev); ev[e] = true end
   f.RegisterUnitEvent = f.RegisterEvent
@@ -94,6 +94,8 @@ CreateFrame = function()
     fs.SetTextColor = function(_, r) if r == SECRET then indicatorShown = indicatorShown + 1 end end
     return fs end
   f.Show = function(self) rawset(self, "_shown", true); if rawget(self, "_text") then shown[#shown + 1] = { t = now, text = self._text } end end
+  -- The report card window is not a tip: keep it out of the tips list.
+  if name == "WarriorTipsReport" then f.Show = function(self) rawset(self, "_shown", true) end end
   f.Hide = function(self) rawset(self, "_shown", false) end
   f.IsShown = function(self) return rawget(self, "_shown") == true end
   f.SetChecked = function(self, v) rawset(self, "_checked", v) end
@@ -175,8 +177,12 @@ local gotTips = {}
 for _, s in ipairs(shown) do gotTips[#gotTips + 1] = s.text end
 assert(table.concat(gotTips, "\n") == table.concat(expectTips, "\n"), "tips shown:\n" .. table.concat(gotTips, "\n"))
 assert((indicatorShown > 0) == (SECRET_MODE and true or false), "rage indicator count: " .. indicatorShown)
+-- The report card is a window now: its lines live in WT.lastReport.
 local function sawChat(text)
-  for _, m in ipairs(printed) do if m:find(text, 1, true) then return true end end
+  local r = ns.lastReport
+  if not r then return false end
+  for _, m in ipairs(r.lines) do if m:find(text, 1, true) then return true end end
+  for _, m in ipairs(r.advice) do if m:find(text, 1, true) then return true end end
   return false
 end
 for _, line in ipairs({
@@ -186,6 +192,10 @@ for _, line in ipairs({
 local errors = 0
 for _, m in ipairs(printed) do if m:find("error") and not m:find("^Warrior Tips:   ") then errors = errors + 1 end end
 if errors > 0 then print("FAILED: " .. errors .. " errors"); os.exit(1) end
+
+SlashCmdList.WARRIORTIPS("report show")
+assert(ns.lastReport and #ns.lastReport.lines > 0, "report card not kept")
+print("== report card window ok")
 
 -- Style commands: size and colors apply without errors.
 for _, c in ipairs({ "size 26", "color red", "ragecolor 00ff88", "color nope", "size 99", "status" }) do
