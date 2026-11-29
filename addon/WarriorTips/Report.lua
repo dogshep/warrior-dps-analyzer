@@ -239,7 +239,7 @@ end
 
 -- Debug mode: everything the addon saw, whatever the fight.
 function debugReport(f, meter)
-  local P = function(s) WT.Print("|cff88ccff[debug]|r " .. s) end
+  local P = function(s) WT.Print("|cff88ccff[debug]|r " .. s); if WT.CopyAppend then WT.CopyAppend("[debug] " .. s) end end
   local dur = f.stop - f.start
   P(("fight %.1fs, boss %s, tips shown: %s"):format(dur, tostring(f.boss or false),
     #f.tips > 0 and table.concat(f.tips, ", ") or "none"))

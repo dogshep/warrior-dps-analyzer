@@ -49,16 +49,84 @@ local function sample()
   return s
 end
 
-local function printSample(title, s)
-  WT.Print(title)
-  local keys = {}
+---------------------------------------------------------------------------
+-- Copy window: text in a selectable box, pre-selected so Ctrl+C is enough.
+---------------------------------------------------------------------------
+local copyWin, copyBox
+WT.copyText = ""
+
+local function buildCopyWindow()
+  copyWin = CreateFrame("Frame", "WarriorTipsCopy", UIParent, "BackdropTemplate")
+  copyWin:SetSize(560, 360)
+  copyWin:SetPoint("CENTER")
+  copyWin:SetFrameStrata("DIALOG")
+  copyWin:SetMovable(true)
+  copyWin:EnableMouse(true)
+  copyWin:RegisterForDrag("LeftButton")
+  copyWin:SetScript("OnDragStart", copyWin.StartMoving)
+  copyWin:SetScript("OnDragStop", copyWin.StopMovingOrSizing)
+  copyWin:SetClampedToScreen(true)
+  if copyWin.SetBackdrop then
+    copyWin:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    copyWin:SetBackdropColor(0.06, 0.06, 0.08, 0.95)
+    copyWin:SetBackdropBorderColor(0.78, 0.61, 0.43, 1)
+  end
+  if UISpecialFrames then table.insert(UISpecialFrames, "WarriorTipsCopy") end
+  copyWin.title = copyWin:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  copyWin.title:SetPoint("TOPLEFT", 16, -14)
+  copyWin.title:SetTextColor(0.78, 0.61, 0.43)
+  local hint = copyWin:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  hint:SetPoint("TOPLEFT", 16, -40)
+  hint:SetText("The text is selected: press Ctrl+C, then paste it into the chat with Claude. Esc closes.")
+  local close = CreateFrame("Button", nil, copyWin, "UIPanelCloseButton")
+  close:SetPoint("TOPRIGHT", -4, -4)
+  close:SetScript("OnClick", function() copyWin:Hide() end)
+  local scroll = CreateFrame("ScrollFrame", "WarriorTipsCopyScroll", copyWin, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", 16, -60)
+  scroll:SetPoint("BOTTOMRIGHT", -34, 16)
+  copyBox = CreateFrame("EditBox", nil, scroll)
+  copyBox:SetMultiLine(true)
+  copyBox:SetFontObject("ChatFontNormal")
+  copyBox:SetWidth(500)
+  copyBox:SetAutoFocus(false)
+  copyBox:SetScript("OnEscapePressed", function() copyWin:Hide() end)
+  scroll:SetScrollChild(copyBox)
+  copyWin:Hide()
+end
+
+-- Open the window with `text` selected. Falls back to chat if it cannot be built.
+function WT.ShowCopyWindow(title, text)
+  WT.copyText = text
+  if not copyWin then
+    local ok = pcall(buildCopyWindow)
+    if not ok then copyWin = nil end
+  end
+  if not copyWin then
+    for line in text:gmatch("[^\n]+") do WT.Print(line) end
+    return
+  end
+  copyWin.title:SetText(title)
+  copyBox:SetText(text)
+  copyWin:Show()
+  copyBox:SetFocus()
+  copyBox:HighlightText()
+end
+
+-- Add lines to the open window (the debug lines that follow a probe fight).
+function WT.CopyAppend(line)
+  if not copyWin or not copyWin:IsShown() then return end
+  WT.copyText = WT.copyText .. "\n" .. line
+  copyBox:SetText(WT.copyText)
+  copyBox:SetFocus()
+  copyBox:HighlightText()
+end
+
+local function sampleText(title, s)
+  local keys, out = {}, { title }
   for k in pairs(s) do table.insert(keys, k) end
   table.sort(keys)
-  for _, k in ipairs(keys) do
-    local v = s[k]
-    local color = v:find("^readable") and "|cff00ff00" or v:find("^secret") and "|cffff6060" or "|cffaaaaaa"
-    WT.Print(("  %s: %s%s|r"):format(k, color, v))
-  end
+  for _, k in ipairs(keys) do out[#out + 1] = ("  %s: %s"):format(k, s[k]) end
+  return out
 end
 
 function WT.ArmProbe()
@@ -94,10 +162,13 @@ function WT.OnProbeFightEnd()
       WT.Print("probe: combat was too short for the in-combat check. Run /wtips probe and try again.")
       return
     end
-    printSample("probe results, in combat:", results.inCombat)
-    WT.Print("  Own cast events (spell id): " .. (results.castEventSpellId or "no casts seen"))
-    WT.Print("  Damage meter after combat: " .. results.afterCombatMeter)
+    local _, kind = IsInInstance()
+    local out = { ("Warrior Tips v%s, interface %s, instance: %s"):format(tostring(WT.version), tostring(results.build), tostring(kind)) }
+    for _, l in ipairs(sampleText("probe results, in combat:", results.inCombat)) do out[#out + 1] = l end
+    out[#out + 1] = "  Own cast events (spell id): " .. (results.castEventSpellId or "no casts seen")
+    out[#out + 1] = "  Damage meter after combat: " .. results.afterCombatMeter
     WT.db.lastProbe = results
-    WT.Print("saved. Screenshot this or send the SavedVariables file so the tips can be tuned.")
+    WT.ShowCopyWindow("Warrior Tips: probe results", table.concat(out, "\n"))
+    WT.Print("probe results are in the copy window (also saved in your SavedVariables).")
   end)
 end

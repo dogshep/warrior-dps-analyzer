@@ -97,7 +97,7 @@ CreateFrame = function(_, name)
     return fs end
   f.Show = function(self) rawset(self, "_shown", true); if rawget(self, "_text") then shown[#shown + 1] = { t = now, text = self._text } end end
   -- The report card window is not a tip: keep it out of the tips list.
-  if name == "WarriorTipsReport" then f.Show = function(self) rawset(self, "_shown", true) end end
+  if name == "WarriorTipsReport" or name == "WarriorTipsCopy" then f.Show = function(self) rawset(self, "_shown", true) end end
   f.Hide = function(self) rawset(self, "_shown", false) end
   f.IsShown = function(self) return rawget(self, "_shown") == true end
   f.SetChecked = function(self, v) rawset(self, "_checked", v) end
@@ -198,6 +198,8 @@ if errors > 0 then print("FAILED: " .. errors .. " errors"); os.exit(1) end
 
 SlashCmdList.WARRIORTIPS("report show")
 assert(ns.lastReport and #ns.lastReport.lines > 0, "report card not kept")
+assert(ns.copyText:find("Melee range", 1, true) and ns.copyText:find("probe results", 1, true), "probe copy text: " .. tostring(ns.copyText))
+print("== probe copy window ok")
 print("== report card window ok")
 for _, l in ipairs(ns.lastReport.lines) do print("  card: " .. l) end for i, a in ipairs(ns.lastReport.advice) do print("  card " .. i .. ". " .. a) end
 
