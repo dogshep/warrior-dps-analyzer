@@ -159,12 +159,13 @@ end
 -- attackable target and a melee ability says the target is out of range.
 -- IsSpellInRange is not secret-flagged for these; if it ever is, nothing shows.
 ---------------------------------------------------------------------------
-local MELEE_SPELLS = { "Heroic Strike", "Bloodthirst", "Mortal Strike", "Overpower" }
+-- Real melee-range attacks first; Heroic Strike (on next swing) is the last resort.
+local MELEE_SPELLS = { "Bloodthirst", "Mortal Strike", "Overpower", "Heroic Strike" }
 local meleeLabel, outSince
 
 function WT.MeleeSpell()
   for _, n in ipairs(MELEE_SPELLS) do
-    if WT.spells[n] then return WT.spells[n] end
+    if WT.spells[n] then return WT.spells[n], n end
   end
 end
 
