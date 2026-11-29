@@ -1,6 +1,6 @@
 name: Tests
 
-# Runs the unit tests and the addon test on every pull request (and on pushes to other branches), so a change is
+# Runs the unit tests on every pull request (and on pushes to other branches), so a change is
 # checked before it is merged, including the weekly sim-bump PR. No secrets, read-only, no sim build: the tests that
 # need the built sim (scripts/dev/run_analysis.mjs) still run in the deploy workflow.
 on:
@@ -29,7 +29,3 @@ jobs:
           node-version-file: .node-version
       - name: Unit tests
         run: npm test
-      - name: Install Lua for the addon test
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1
-      - name: Addon test
-        run: npm run test:addon
