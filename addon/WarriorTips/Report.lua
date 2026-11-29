@@ -153,9 +153,30 @@ local function report(f)
     end
   end
 
+  -- Gaps with no cast at all. Moving explains some, so only long ones count.
+  local idleSec, longest, longestAt = 0, 0, 0
+  if dur > 20 then
+    -- The fight start and end count as casts, so a long silence at either end shows up too.
+    local times = { f.start }
+    for _, t in ipairs(f.castTimes) do times[#times + 1] = t end
+    times[#times + 1] = f.stop
+    for i = 2, #times do
+      local g = times[i] - times[i - 1]
+      if g >= 4 then idleSec = idleSec + g end
+      if g > longest then longest, longestAt = g, times[i - 1] - f.start end
+    end
+  end
+  -- Mostly idle: you were in combat but not fighting. Judging cooldown use on
+  -- that would only repeat the same point, so say it once and skip the rest.
+  local mostlyIdle = idleSec / math.max(dur, 1) > 0.4
+  if mostlyIdle then
+    table.insert(advice, ("In combat for %s but you were not casting for about %ds (longest %ds, at %s). If that was not a fight you meant to take, ignore this card."):format(
+      fmtTime(dur), math.floor(idleSec + 0.5), math.floor(longest + 0.5), fmtTime(longestAt)))
+  end
+
   -- Main attacks, judged outside the Execute phase only.
   local active = (f.execStart or f.stop) - f.start
-  if active > 30 then
+  if active > 30 and not mostlyIdle then
     for _, name in ipairs(MAIN_ATTACKS) do
       local n, len = castsOf(f, name), WT.CooldownLength(name)
       if n > 0 and len then
@@ -195,18 +216,9 @@ local function report(f)
     table.insert(advice, ("Battle Shout was down for about %ds. Refresh it before it drops."):format(math.floor(f.shoutMissing)))
   end
 
-  -- Gaps with no cast at all. Moving explains some, so only long ones count.
-  if dur > 20 and #f.castTimes > 1 then
-    local gaps, longest, longestAt = 0, 0, 0
-    for i = 2, #f.castTimes do
-      local g = f.castTimes[i] - f.castTimes[i - 1]
-      if g >= 4 then gaps = gaps + g end
-      if g > longest then longest, longestAt = g, f.castTimes[i - 1] - f.start end
-    end
-    if gaps > 0 and gaps / dur > 0.1 then
-      table.insert(advice, ("You went about %ds without casting anything (longest %ds, at %s). If you were not moving, keep a button pressed."):format(
-        math.floor(gaps + 0.5), math.floor(longest + 0.5), fmtTime(longestAt)))
-    end
+  if idleSec > 0 and not mostlyIdle and idleSec / dur > 0.1 then
+    table.insert(advice, ("You went about %ds without casting anything (longest %ds, at %s). If you were not moving, keep a button pressed."):format(
+      math.floor(idleSec + 0.5), math.floor(longest + 0.5), fmtTime(longestAt)))
   end
 
   -- Most important first; a card with six things to fix helps nobody.

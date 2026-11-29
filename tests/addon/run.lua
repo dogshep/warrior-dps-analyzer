@@ -136,6 +136,7 @@ local function fight(sec)
   while now < stop do
     if (state.cdStart[105] or 0) + 10 <= now then cast("Bloodthirst") end
     if state.targetHp < 0.2 and math.floor(now) % 3 == 0 then cast("Execute") end
+    if math.floor(now) % 2 == 0 then cast("Heroic Strike") end   -- filler: the player is busy, not idle
     advance(1)
   end
 end
@@ -241,3 +242,15 @@ SlashCmdList.WARRIORTIPS("")
 
 -- The card: summary first, at most 3 numbered things to fix.
 assert(#ns.lastReport.advice <= 3, "card advice capped at 3")
+
+-- In combat but barely casting: one honest line, no cooldown-efficiency nagging.
+inCombat = true
+fire("PLAYER_REGEN_DISABLED")
+cast("Whirlwind")
+advance(60)
+inCombat = false
+fire("PLAYER_REGEN_ENABLED")
+advance(3)
+assert(ns.lastReport.advice[1] and ns.lastReport.advice[1]:find("not casting", 1, true), "idle card: " .. tostring(ns.lastReport.advice[1]))
+for _, a in ipairs(ns.lastReport.advice) do assert(not a:find("possible", 1, true), "no cooldown nagging on an idle fight") end
+print("== idle fight card ok")
