@@ -14,7 +14,7 @@ WT.version = "0.4.0"
 local DEFAULTS = {
   enabled = true,
   sound = false,
-  report = "boss",       -- "boss", "all" or "off": when to print the report card
+  report = "boss",       -- "boss", "all" or "off": when the report card opens
   minGap = 4,            -- seconds between any two tips
   rageCap = 80,          -- rage at or above this counts as capping
   tips = {
@@ -385,7 +385,8 @@ local function help()
   WT.Print("/wtips opens the options window. Commands:")
   WT.Print("  /wtips on | off  - turn all live tips on or off")
   WT.Print("  /wtips tip <name> on|off  - " .. table.concat(TIP_NAMES, ", "))
-  WT.Print("  /wtips report boss|all|off  - when to print the report card after a fight")
+  WT.Print("  /wtips report boss|all|off  - when the report card window opens after a fight")
+  WT.Print("  /wtips report show  - reopen the last report card")
   WT.Print("  /wtips ragecap <n>  - rage that counts as capping (default 80)")
   WT.Print("  /wtips size <10-40>  - tip text size (default 18)")
   WT.Print("  /wtips color [name or hex]  - tip color; no value opens a color picker")
@@ -410,6 +411,8 @@ SlashCmdList.WARRIORTIPS = function(input)
     db.enabled = cmd == "on"; status()
   elseif cmd == "tip" and db.tips[a or ""] ~= nil and (b == "on" or b == "off") then
     db.tips[a] = b == "on"; WT.Print(a .. " tips " .. b)
+  elseif cmd == "report" and a == "show" then
+    WT.ReopenReport()
   elseif cmd == "report" and (a == "boss" or a == "all" or a == "off") then
     db.report = a; WT.Print("report card: " .. a)
   elseif cmd == "ragecap" and tonumber(a) then

@@ -52,6 +52,74 @@ local function usedDuring(name, f)
   return start > 0 and start >= f.start - 1
 end
 
+---------------------------------------------------------------------------
+-- The report card window: opens after a fight, closes with Escape or the X,
+-- and can be dragged. The last card is kept so /wtips report show can reopen it.
+---------------------------------------------------------------------------
+local win, body
+local RW, RPAD = 440, 16
+
+local function buildWindow()
+  win = CreateFrame("Frame", "WarriorTipsReport", UIParent, "BackdropTemplate")
+  win:SetSize(RW, 120)
+  win:SetPoint("CENTER", 0, 120)
+  win:SetFrameStrata("DIALOG")
+  win:SetMovable(true)
+  win:EnableMouse(true)
+  win:RegisterForDrag("LeftButton")
+  win:SetScript("OnDragStart", win.StartMoving)
+  win:SetScript("OnDragStop", win.StopMovingOrSizing)
+  win:SetClampedToScreen(true)
+  if win.SetBackdrop then
+    win:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
+    win:SetBackdropColor(0.06, 0.06, 0.08, 0.95)
+    win:SetBackdropBorderColor(0.78, 0.61, 0.43, 1)
+  end
+  if UISpecialFrames then table.insert(UISpecialFrames, "WarriorTipsReport") end
+  win.title = win:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  win.title:SetPoint("TOPLEFT", RPAD, -14)
+  win.title:SetTextColor(0.78, 0.61, 0.43)
+  local close = CreateFrame("Button", nil, win, "UIPanelCloseButton")
+  close:SetPoint("TOPRIGHT", -4, -4)
+  close:SetScript("OnClick", function() win:Hide() end)
+  body = win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  body:SetPoint("TOPLEFT", RPAD, -44)
+  body:SetWidth(RW - 2 * RPAD)
+  body:SetJustifyH("LEFT")
+  body:SetSpacing(4)
+  win:Hide()
+end
+
+-- Draw a card. Falls back to chat if the window cannot be built.
+local function drawCard(card)
+  if not win then
+    local ok = pcall(buildWindow)
+    if not ok then win = nil end
+  end
+  if not win then
+    for _, l in ipairs(card.lines) do WT.Print(l) end
+    for _, a in ipairs(card.advice) do WT.Print("Tip: " .. a) end
+    return
+  end
+  local text = {}
+  for _, l in ipairs(card.lines) do text[#text + 1] = l end
+  if #card.advice > 0 then text[#text + 1] = "" end
+  for _, a in ipairs(card.advice) do text[#text + 1] = "|cffffd100Tip:|r " .. a end
+  win.title:SetText("Warrior Tips: " .. card.title)
+  body:SetText(table.concat(text, "\n"))
+  win:SetHeight(44 + (body:GetStringHeight() or 60) + 20)
+  win:Show()
+end
+
+function WT.ShowReport(title, lines, advice)
+  WT.lastReport = { title = title, lines = lines, advice = advice }
+  drawCard(WT.lastReport)
+end
+
+function WT.ReopenReport()
+  if WT.lastReport then drawCard(WT.lastReport) else WT.Print("no report card yet: finish a fight first") end
+end
+
 -- Main attacks on a short cooldown: how many casts out of how many possible.
 local MAIN_ATTACKS = { "Bloodthirst", "Mortal Strike", "Whirlwind" }
 local debugReport   -- defined below
@@ -123,8 +191,7 @@ local function report(f)
     table.insert(advice, ("Battle Shout was down for about %ds. Refresh it before it drops."):format(math.floor(f.shoutMissing)))
   end
 
-  for _, l in ipairs(lines) do WT.Print(l) end
-  for _, a in ipairs(advice) do WT.Print("|cffffd100Tip:|r " .. a) end
+  WT.ShowReport(f.boss and "Boss fight report" or "Fight report", lines, advice)
   if WT.debug then debugReport(f, meter) end
 end
 
