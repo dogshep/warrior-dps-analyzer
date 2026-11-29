@@ -64,6 +64,7 @@ C_Timer = {
   After = function(d, fn) timers[#timers + 1] = { at = now + d, fn = fn } end,
   NewTicker = function(d, fn) local t = { at = now + d, fn = fn, every = d }; timers[#timers + 1] = t; t.Cancel = function() t.dead = true end; return t end,
 }
+IsInInstance = function() return state.instanceType ~= nil, state.instanceType or "none" end
 UnitPower = function() return hide(state.rage) end
 UnitHealth = function(u) return SECRET end
 UnitExists = function() return true end
@@ -254,3 +255,26 @@ advance(3)
 assert(ns.lastReport.advice[1] and ns.lastReport.advice[1]:find("not casting", 1, true), "idle card: " .. tostring(ns.lastReport.advice[1]))
 for _, a in ipairs(ns.lastReport.advice) do assert(not a:find("possible", 1, true), "no cooldown nagging on an idle fight") end
 print("== idle fight card ok")
+
+-- Battlegrounds and arenas: no card, unless debug mode is on.
+SlashCmdList.WARRIORTIPS("debug off")
+SlashCmdList.WARRIORTIPS("report all")
+state.instanceType = "pvp"
+local lastCard = ns.lastReport
+inCombat = true
+fire("PLAYER_REGEN_DISABLED")
+fight(20)
+inCombat = false
+fire("PLAYER_REGEN_ENABLED")
+advance(3)
+assert(ns.lastReport == lastCard, "no report card in a battleground")
+SlashCmdList.WARRIORTIPS("debug on")
+inCombat = true
+fire("PLAYER_REGEN_DISABLED")
+fight(20)
+inCombat = false
+fire("PLAYER_REGEN_ENABLED")
+advance(3)
+assert(ns.lastReport ~= lastCard, "debug mode still shows the card in a battleground")
+state.instanceType = nil
+print("== pvp card skip ok")

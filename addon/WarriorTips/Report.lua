@@ -283,6 +283,9 @@ function WT.OnFightEnd(f)
   if not db or not WT.isWarrior then return end
   local dur = f.stop - f.start
   if not WT.debug then
+    -- PvP is not what the card judges (Execute, cooldowns, cast counts).
+    local _, kind = IsInInstance()
+    if kind == "pvp" or kind == "arena" then return end
     if db.report == "off" then return end
     if db.report == "boss" and not f.boss then return end
     if dur < 15 then return end
