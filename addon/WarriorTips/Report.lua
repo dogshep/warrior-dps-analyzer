@@ -130,6 +130,10 @@ local debugReport   -- defined below
 local function report(f)
   local dur = f.stop - f.start
   local lines, advice = {}, {}
+  -- Cast counts are only trustworthy if every cast showed its spell id. When
+  -- the game hid some (or all) of them, skip judgements built on counts.
+  local noCastData = #f.castTimes == 0
+  local countsUnreliable = noCastData or (f.hiddenCasts or 0) > 0
 
   local meter, why = meterBreakdown()
   if meter then
@@ -148,14 +152,14 @@ local function report(f)
   if f.execStart then
     local execDur = f.stop - f.execStart
     table.insert(lines, ("Execute phase %ds: %s."):format(math.floor(execDur + 0.5), count(f.execCasts, "Execute")))
-    if f.execCasts == 0 and execDur > 4 then
+    if f.execCasts == 0 and execDur > 4 and not countsUnreliable then
       table.insert(advice, "The Execute phase came but you never cast Execute. Below 20% it is your main button.")
     end
   end
 
   -- Gaps with no cast at all. Moving explains some, so only long ones count.
   local idleSec, longest, longestAt = 0, 0, 0
-  if dur > 20 then
+  if dur > 20 and not noCastData then
     -- The fight start and end count as casts, so a long silence at either end shows up too.
     local times = { f.start }
     for _, t in ipairs(f.castTimes) do times[#times + 1] = t end
@@ -176,7 +180,7 @@ local function report(f)
 
   -- Main attacks, judged outside the Execute phase only.
   local active = (f.execStart or f.stop) - f.start
-  if active > 30 and not mostlyIdle then
+  if active > 30 and not mostlyIdle and not countsUnreliable then
     for _, name in ipairs(MAIN_ATTACKS) do
       local n, len = castsOf(f, name), WT.CooldownLength(name)
       if n > 0 and len then
@@ -190,7 +194,7 @@ local function report(f)
   end
 
   -- Cooldowns: only judged on bosses (dungeon trash pace decides whether they are back).
-  if f.boss and f.readyAtPull then
+  if f.boss and f.readyAtPull and not countsUnreliable then
     for _, name in ipairs({ "Death Wish", "Recklessness" }) do
       if f.readyAtPull[name] then
         local used = usedDuring(name, f)
@@ -223,7 +227,11 @@ local function report(f)
 
   -- Most important first; a card with six things to fix helps nobody.
   while #advice > 3 do table.remove(advice) end
-  if #advice == 0 and meter then lines[#lines + 1] = "Nothing big to fix this fight." end
+  if countsUnreliable then
+    lines[#lines + 1] = "|cff888888No readable casts this fight (the game can hide them, e.g. in PvP), so cast-based advice is skipped.|r"
+  elseif #advice == 0 and meter then
+    lines[#lines + 1] = "Nothing big to fix this fight."
+  end
 
   WT.ShowReport(f.boss and "Boss fight report" or "Fight report", lines, advice)
   if WT.debug then debugReport(f, meter) end
@@ -269,6 +277,7 @@ function debugReport(f, meter)
         tostring(WT.CooldownLength(name))))
     end
   end
+  if (f.hiddenCasts or 0) > 0 then P(("%d casts had a hidden spell id"):format(f.hiddenCasts)) end
   if f.rageSamples > 0 then
     P(("rage readable: %d samples, %d at the cap"):format(f.rageSamples, f.rageCapped))
   else
