@@ -6,6 +6,8 @@ const AURA_PREFIX = 'SPELL_AURA_';
 // No damage from the warrior for this long ends a pull (dungeon runs are one long fight in the log).
 export const PULL_GAP_MS = 15000;
 const ADV_FIELDS = 17;
+// Log version 22 (WoW Forever) puts two more fields between absorb and power type: 19 advanced fields, not 17.
+const ADV_FIELDS_V22 = 19;
 const ADV_EVENT = /_(DAMAGE|CAST_SUCCESS|HEAL|ENERGIZE|DRAIN|LEECH)$/;
 
 // Splits one line's CSV payload into tokens, keeping quoted strings and (...)/[...] groups intact.
@@ -186,14 +188,17 @@ export class LogParser {
     const spellName = isSpell ? unq(tok[10]) : 'Melee';
 
     // Advanced params follow the prefix for cast success and damage events.
-    const hasAdv = this.advanced !== false && ADV_EVENT.test(ev) && tok.length >= prefixEnd + ADV_FIELDS;
+    // The header flag can't be trusted (Forever writes 0 and still logs them), so look for the info guid instead.
+    const advN = Number(this.header.COMBAT_LOG_VERSION) >= 22 ? ADV_FIELDS_V22 : ADV_FIELDS;
+    const hasAdv = ADV_EVENT.test(ev) && tok.length >= prefixEnd + advN && /^[A-Za-z]+-/.test(tok[prefixEnd]);
     if (hasAdv) {
-      const a = tok.slice(prefixEnd, prefixEnd + ADV_FIELDS);
-      // a: infoGUID, ownerGUID, curHP, maxHP, AP, SP, armor, absorb, powerType, curPower, maxPower, powerCost, x, y, mapID, facing, level
+      const a = tok.slice(prefixEnd, prefixEnd + advN);
+      const x = advN - 17; // v22 extras sit before powerType
+      // a: infoGUID, ownerGUID, curHP, maxHP, AP, SP, armor, absorb, (v22: 2 more), powerType, curPower, maxPower, powerCost, x, y, mapID, facing, level
       if (a[0] && a[0].startsWith('Player-') && this.players.has(a[0])) {
-        const pt = String(a[8]).split('|');
-        const cp = String(a[9]).split('|');
-        const mp = String(a[10]).split('|');
+        const pt = String(a[8 + x]).split('|');
+        const cp = String(a[9 + x]).split('|');
+        const mp = String(a[10 + x]).split('|');
         const ri = pt.indexOf('1');
         if (ri >= 0) {
           let cur = Number(cp[ri]), max = Number(mp[ri]);
@@ -222,7 +227,7 @@ export class LogParser {
     if (ev === 'SPELL_CAST_SUCCESS') {
       p.casts.push({ t, spellId, name: spellName, dst });
     } else if (ev.endsWith('_DAMAGE') && !ev.endsWith('_DAMAGE_LANDED') && ev !== 'SPELL_PERIODIC_DAMAGE_SUPPORT') {
-      const sufStart = prefixEnd + (hasAdv ? ADV_FIELDS : 0);
+      const sufStart = prefixEnd + (hasAdv ? advN : 0);
       const amount = Number(tok[sufStart]);
       const crit = tok[sufStart + CRIT_AT] === '1';
       const glancing = tok[sufStart + GLANCING_AT] === '1';
