@@ -97,7 +97,6 @@ scripts/build-sim.sh            # clones wowsims/forever into .wowsims and build
 python3 -m http.server -d web   # then open http://localhost:8000
 node scripts/dev/run_analysis.mjs path/to/WoWCombatLog.txt 300   # the same analysis in the terminal
 npm test                        # unit tests: every tests/*_test.mjs (CI runs this on every pull request)
-npm run test:addon              # addon tests; needs lua5.1
 ```
 
 `scripts/dev/make_fixture.mjs` writes the synthetic sample log in `tests/`. It plays a deliberately sloppy fury rotation and exists to smoke test the pipeline.
@@ -139,7 +138,6 @@ Rerun `make-sample.mjs` after changing the log, how results are shown, or the si
 | `scripts/make-sample-log.mjs`, `scripts/make-sample.mjs` | Regenerate the sample report (see above; the second needs `npm install` for Playwright) |
 | `tests/` | Unit tests (`*_test.mjs`, run by `npm test`) and the sample log fixture |
 | `scripts/dev/` | Dev tools, not tests: `run_analysis.mjs`, `run_wcl.mjs`, `wcl_mock.mjs`, `make_fixture.mjs` |
-| `addon/WarriorTips/` | The in-game addon |
 | `SIM_REF` | The pinned wowsims/forever commit |
 
 Sim by [WoWSims](https://github.com/wowsims/forever) (MIT).
@@ -170,8 +168,8 @@ the length of one log line and the sim iteration count. The deploy builds wowsim
 
 ## In-game addon
 
-`addon/WarriorTips` is a companion WoW Forever addon with live tips and a post-fight report card. See [addon/README.md](addon/README.md).
+The companion WoW Forever addon (live tips and a post-fight report card) now lives in its own repo: [dogshep/warrior-tips](https://github.com/dogshep/warrior-tips).
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The addon folder carries its own copy (`addon/WarriorTips/LICENSE.txt`) so it ships with the download.
+MIT, see [LICENSE](LICENSE).
