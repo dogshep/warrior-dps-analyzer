@@ -196,6 +196,7 @@ if errors > 0 then print("FAILED: " .. errors .. " errors"); os.exit(1) end
 SlashCmdList.WARRIORTIPS("report show")
 assert(ns.lastReport and #ns.lastReport.lines > 0, "report card not kept")
 print("== report card window ok")
+for _, l in ipairs(ns.lastReport.lines) do print("  card: " .. l) end for i, a in ipairs(ns.lastReport.advice) do print("  card " .. i .. ". " .. a) end
 
 -- Style commands: size and colors apply without errors.
 for _, c in ipairs({ "size 26", "color red", "ragecolor 00ff88", "color nope", "size 99", "status" }) do
@@ -237,3 +238,6 @@ assert(ns.db.enabled == before.enabled, "checkbox round trip")
 SlashCmdList.WARRIORTIPS("report all")
 print(("== options window ok (%d checkboxes clicked, report=%s)"):format(clicked, ns.db.report))
 SlashCmdList.WARRIORTIPS("")
+
+-- The card: summary first, at most 3 numbered things to fix.
+assert(#ns.lastReport.advice <= 3, "card advice capped at 3")

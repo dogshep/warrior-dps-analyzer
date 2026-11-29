@@ -237,7 +237,7 @@ local function startFight()
   sync()
   WT.fight = {
     start = GetTime(), tips = {}, prevExec = false, rageSamples = 0, rageCapped = 0, shoutMissing = 0,
-    casts = {}, execCasts = 0, wasReady = {}, rageSecretTicks = 0, pullReady = {},
+    casts = {}, castTimes = {}, execCasts = 0, wasReady = {}, rageSecretTicks = 0, pullReady = {},
   }
   for _, n in ipairs(BIG_COOLDOWNS) do
     if WT.Knows(n) then WT.fight.pullReady[n] = WT.CooldownLeftTracked(n) end
@@ -298,6 +298,7 @@ WT.On("UNIT_SPELLCAST_SUCCEEDED", function(_, unit, _, spellID)
   local f = WT.fight
   if f then
     f.casts[spellID] = (f.casts[spellID] or 0) + 1
+    f.castTimes[#f.castTimes + 1] = GetTime()
     if name == "Execute" then f.execCasts = f.execCasts + 1 end
   end
 end)
