@@ -4,6 +4,6 @@
   "type": "module",
   "description": "Cloudflare Worker that loads public Warcraft Logs reports for the page. Deployed by .github/workflows/deploy.yml.",
   "devDependencies": {
-    "wrangler": "4.169.0"
+    "wrangler": "4.172.1"
   }
 }
